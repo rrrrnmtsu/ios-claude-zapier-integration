@@ -1,0 +1,65 @@
+# iOS Claude × Zapier Integration - .gitignore
+
+# 環境変数・認証情報
+.env
+.env.local
+.env.production
+*.key
+*.pem
+
+# API Keys
+**/api-keys/
+**/secrets/
+
+# Zapier Webhook URLs（セキュリティ上の理由）
+*webhook-url.txt
+
+# Notion API Keys
+*notion-api-key.txt
+
+# OS
+.DS_Store
+Thumbs.db
+
+# エディタ
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ログ
+*.log
+logs/
+
+# 一時ファイル
+tmp/
+temp/
+*.tmp
+
+# バックアップ
+*.backup
+*.bak
+
+# Node.js（将来の拡張用）
+node_modules/
+npm-debug.log
+yarn-error.log
+package-lock.json
+yarn.lock
+
+# Python（将来の拡張用）
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# テスト
+test-data/
+*.test.js
+
+# 個人メモ（共有不要）
+PERSONAL_NOTES.md
+TODO_PRIVATE.md

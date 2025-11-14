@@ -1,0 +1,189 @@
+{
+  "shortcut_name": "売上を記録",
+  "description": "iOS Claudeでコピーした売上データをZapier経由でNotionに送信",
+  "version": "1.0",
+  "created_date": "2025-11-12",
+  "actions": [
+    {
+      "action_number": 1,
+      "type": "Get Clipboard",
+      "parameters": {},
+      "description": "クリップボードからClaude応答をテキストとして取得",
+      "output": "ClipboardText"
+    },
+    {
+      "action_number": 2,
+      "type": "Dictionary",
+      "parameters": {
+        "items": [
+          {
+            "key": "text",
+            "value": "[ClipboardText]",
+            "type": "Text"
+          },
+          {
+            "key": "timestamp",
+            "value": "[Current Date]",
+            "type": "Date"
+          },
+          {
+            "key": "source",
+            "value": "iOS Claude",
+            "type": "Text"
+          }
+        ]
+      },
+      "description": "データを構造化してJSON形式に変換",
+      "output": "Dictionary"
+    },
+    {
+      "action_number": 3,
+      "type": "Get Contents of URL",
+      "parameters": {
+        "url": "https://hooks.zapier.com/hooks/catch/YOUR_ACCOUNT_ID/YOUR_HOOK_ID/",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "request_body": "JSON",
+        "body": "[Dictionary]"
+      },
+      "description": "ZapierのWebhook URLにPOSTリクエストを送信",
+      "output": "URLResponse",
+      "notes": [
+        "⚠️ YOUR_ACCOUNT_IDとYOUR_HOOK_IDを実際のZapier Webhook URLの値に置き換えてください",
+        "Zapier側で「Webhooks by Zapier」→「Catch Hook」で取得したURLを使用"
+      ]
+    },
+    {
+      "action_number": 4,
+      "type": "Show Notification",
+      "parameters": {
+        "title": "売上記録完了",
+        "body": "Zapierに売上データを送信しました ✅"
+      },
+      "description": "実行完了を通知",
+      "output": null
+    }
+  ],
+  "setup_instructions": {
+    "step1": {
+      "title": "ショートカットアプリを開く",
+      "description": "iPhoneの「ショートカット」アプリを起動"
+    },
+    "step2": {
+      "title": "新規ショートカット作成",
+      "description": "右上の「+」ボタンをタップ"
+    },
+    "step3": {
+      "title": "アクションを追加",
+      "description": "上記のactions配列の順番通りにアクションを追加",
+      "details": [
+        "アクション1: 「クリップボードを取得」を検索して追加",
+        "アクション2: 「辞書」を検索して追加し、3つのキー・値を設定",
+        "アクション3: 「URLの内容を取得」を検索して追加し、詳細設定",
+        "アクション4: 「通知を表示」を検索して追加"
+      ]
+    },
+    "step4": {
+      "title": "Webhook URL設定",
+      "description": "アクション3の「URL」フィールドに、Zapierで取得したWebhook URLをペースト"
+    },
+    "step5": {
+      "title": "ショートカット名設定",
+      "description": "画面上部の「新規ショートカット」をタップし、「売上を記録」と入力"
+    },
+    "step6": {
+      "title": "保存",
+      "description": "右上の「完了」をタップして保存"
+    }
+  },
+  "usage": {
+    "step1": "iOS Claudeアプリで売上データを生成（音声またはテキスト入力）",
+    "step2": "Claudeの応答（JSON形式）をコピー",
+    "step3": "ホーム画面またはショートカットアプリから「売上を記録」を実行",
+    "step4": "通知が表示されたら完了。Notionを確認"
+  },
+  "sample_claude_prompt": "今日の売上データを記録します。\n売上: 50万円\n客数: 120名\n客単価: 4,167円\n日付: 2025-11-12\n\n以下のJSON形式で出力してください:\n{\n  \"date\": \"2025-11-12\",\n  \"sales\": 500000,\n  \"customers\": 120,\n  \"average\": 4167,\n  \"source\": \"iOS Claude\"\n}",
+  "sample_input": "{\n  \"date\": \"2025-11-12\",\n  \"sales\": 500000,\n  \"customers\": 120,\n  \"average\": 4167,\n  \"source\": \"iOS Claude\"\n}",
+  "sample_output": {
+    "notion_record": {
+      "Name": "2025-11-12 - 売上500,000円",
+      "日付": "2025-11-12",
+      "売上": 500000,
+      "客数": 120,
+      "客単価": 4167,
+      "記録日時": "2025-11-12T18:30:00+09:00",
+      "ソース": "iOS Claude"
+    }
+  },
+  "advanced_features": {
+    "data_extraction": {
+      "description": "正規表現でClaude応答から自動的にデータを抽出",
+      "additional_actions": [
+        {
+          "action": "Get Text from Input",
+          "pattern": "売上: (\\d+)",
+          "variable": "Sales"
+        },
+        {
+          "action": "Get Text from Input",
+          "pattern": "客数: (\\d+)",
+          "variable": "Customers"
+        },
+        {
+          "action": "Calculate",
+          "formula": "[Sales] / [Customers]",
+          "variable": "Average"
+        }
+      ]
+    },
+    "voice_input_integration": {
+      "description": "Siriから直接実行可能にする",
+      "setup": [
+        "ショートカット設定 → 「Siriに追加」",
+        "フレーズ設定: 「売上を記録」",
+        "Siriに「売上を記録」と話しかけて実行"
+      ]
+    },
+    "automation": {
+      "description": "特定の時刻に自動実行",
+      "setup": [
+        "オートメーション → 新規作成",
+        "時刻: 毎日18:00",
+        "アクション: 「売上を記録」ショートカットを実行"
+      ]
+    }
+  },
+  "troubleshooting": {
+    "issue_1": {
+      "problem": "「プライバシー設定により実行できません」エラー",
+      "solution": "設定 → ショートカット → 「信頼されていないショートカットを許可」をオン"
+    },
+    "issue_2": {
+      "problem": "Webhook送信が失敗する",
+      "solution": [
+        "Wi-Fi/モバイルデータ接続を確認",
+        "Webhook URLが正しいか確認",
+        "Zapier側でZapがオンになっているか確認"
+      ]
+    },
+    "issue_3": {
+      "problem": "辞書の値が正しく設定されない",
+      "solution": [
+        "各キーの「値」フィールドで変数を正しく選択",
+        "「変数を選択」→「クリップボード」を明示的に選択"
+      ]
+    }
+  },
+  "security_notes": [
+    "⚠️ Webhook URLは秘密情報です。他人と共有しないでください",
+    "⚠️ このショートカットを他人に送る場合、Webhook URLを削除してから送信",
+    "⚠️ 機密情報を含むデータは暗号化してから送信することを推奨"
+  ],
+  "performance_tips": [
+    "クリップボードに余分な文字がないか確認（Claude応答のみコピー）",
+    "定期的にショートカットの実行履歴を確認してエラーをチェック",
+    "月間実行回数が100回を超える場合、Zapier Starterプランへのアップグレードを検討"
+  ]
+}
